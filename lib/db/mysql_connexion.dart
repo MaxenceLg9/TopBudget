@@ -1,10 +1,10 @@
-// lib/db/mysql_connection.dart
 import 'package:mysql1/mysql1.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-class MySqlConnection {
+
+
+class DatabaseConnection {
   static MySqlConnection? _instance;
-  late MySqlConnection _connection;
 
   static Future<MySqlConnection> get instance async {
     _instance ??= await _initConnection();
@@ -12,8 +12,9 @@ class MySqlConnection {
   }
 
   static Future<MySqlConnection> _initConnection() async {
+    await dotenv.load(fileName: ".env");
     final settings = ConnectionSettings(
-      host: dotenv.env['DB_HOST']!,
+      host: "mysql-maxencelg.alwaysdata.net",
       port: int.parse(dotenv.env['DB_PORT']!),
       user: dotenv.env['DB_USER']!,
       password: dotenv.env['DB_PASSWORD']!,
@@ -23,7 +24,7 @@ class MySqlConnection {
     return await MySqlConnection.connect(settings);
   }
 
-  Future<void> close() async {
-    await _connection.close();
+  static Future<void> close() async {
+    await _instance?.close();
   }
 }
