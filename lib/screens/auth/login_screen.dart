@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         children: [
                           TextFormField(
-                            controller: _emailController,
+                            onChanged: (value) => context.read<LoginProvider>().email = value,
                             keyboardType: TextInputType.emailAddress,
                             decoration: const InputDecoration(
                               labelText: 'Email',
@@ -73,9 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 16),
                           TextFormField(
                             onChanged: (value) {
-                              context.read<LoginProvider>();
+                              context.read<LoginProvider>().password = value;
                             },
-                            controller: _passwordController,
                             obscureText: _obscurePassword,
                             decoration: InputDecoration(
                               labelText: 'Password',
@@ -110,12 +109,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Color(0xFF0057AA),
                               ),
-                              onPressed: () => context.read<LoginProvider>().login(_emailController.text, _passwordController.text),
+                              onPressed: () async => {
+                                if(await context.read<LoginProvider>().login())
+                                Navigator.pushReplacementNamed(context, '/home')
+                              },
                               child: const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 16),
                                 child: Text('Sign In',
                                     style: TextStyle(
-                                        color: Colors.black,
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold
                                     )

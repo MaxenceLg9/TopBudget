@@ -53,7 +53,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         ),
         action: SnackBarAction(
           label: 'OK',
-          textColor: Colors.white,
           onPressed: () {},
         ),
       ),
@@ -242,7 +241,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       onPressed: _showDeleteDialog,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       child: const Text('Supprimer'),

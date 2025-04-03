@@ -1,4 +1,5 @@
 // lib/screens/home_screen.dart
+import 'package:budgetapp/providers/style_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transaction.dart';
@@ -53,8 +54,13 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => _showSearchDialog(context),
           ),
           Switch(
-            value: provider.isEconomyMode,
-            onChanged: (value) => provider.toggleEconomyMode(),
+            value: context.read<StyleProvider>().themeData == ThemeData.dark(),
+            onChanged: (_) {
+              final themeProvider = context.read<StyleProvider>();
+              themeProvider.setTheme(
+                themeProvider.themeData == ThemeData.light() ? ThemeData.dark() : ThemeData.light(),
+              );
+            },
           ),
         ],
       ),
@@ -77,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.red,
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 20),
-                  child: const Icon(Icons.delete, color: Colors.white),
+                  child: const Icon(Icons.delete),
                 ),
                 direction: DismissDirection.endToStart,
                 onDismissed: (direction) {
@@ -108,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDrawer(BuildContext context) {
-    final provider = Provider.of<TransactionProvider>(context);
+    final provider = context.read<TransactionProvider>();
     return Drawer(
       child: ListView(
         children: [
@@ -119,12 +125,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const Text(
                   'Budget App',
-                  style: TextStyle(color: Colors.white, fontSize: 24),
+                  style: TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Budget mensuel: ${NumberFormat.currency(locale: 'fr_FR', symbol: '€').format(provider.budget)}',
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(),
                 ),
               ],
             ),
@@ -140,6 +146,13 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               // TODO: Implémenter les statistiques
               Navigator.pop(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Déconnexion'),
+            onTap: () {
+              Navigator.pushReplacementNamed(context, "/login");
             },
           ),
         ],

@@ -21,9 +21,11 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), _databaseName);
+    // sqfliteFfiInit();
+    // databaseFactory = databaseFactoryFfi;
+    // String path = join(await getDatabasesPath(), _databaseName);
     return await openDatabase(
-      path,
+      _databaseName,
       version: _databaseVersion,
       onCreate: _onCreate,
     );

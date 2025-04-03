@@ -1,4 +1,5 @@
 import 'package:budgetapp/providers/login_provider.dart';
+import 'package:budgetapp/providers/style_provider.dart';
 import 'package:budgetapp/screens/auth/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,13 @@ void main() async {
     DeviceOrientation.landscapeRight,
   ]);
 
-  runApp(const MyApp());
+  runApp(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => TransactionProvider()),
+        ChangeNotifierProvider(create: (_) => LoginProvider()),
+        ChangeNotifierProvider(create: (_) => StyleProvider(ThemeData.light()))
+      ],
+      child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -27,26 +34,28 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => TransactionProvider()),
-        ChangeNotifierProvider(create: (_) => LoginProvider())
-      ],
-      child: MaterialApp(
-        title: 'Budget Manager',
-        theme: AppTheme.darkTheme,
-        locale: const Locale('fr'),
-        supportedLocales: const [
-          Locale('en'),
-          Locale('fr'),
-        ],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const LoginScreen(),
-      ),
+    return Consumer<StyleProvider>(
+      builder: (context, styleProvider, child) {
+        return MaterialApp(
+          title: 'Budget Manager',
+          theme: styleProvider.themeData,
+          locale: const Locale('fr'),
+          supportedLocales: const [
+            Locale('en'),
+            Locale('fr'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          initialRoute: '/login',
+          routes: {
+            '/login': (context) => const LoginScreen(),
+            '/home': (context) => const HomeScreen(),
+          },
+        );
+      },
     );
   }
 }
