@@ -29,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budget App'),
+        title: const Text('TopBudget'),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final numberFormat = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
     final percentage = provider.budgetPercentage;
     final monthlyExpenses = provider.monthlyExpenses.abs();
-    final remainingBudget = provider.budget - monthlyExpenses;
+    final remainingBudget = provider.budget + provider.monthlyIncome - monthlyExpenses;
 
     return Card(
       margin: const EdgeInsets.all(16),
@@ -82,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Budget mensuel',
+                  'Budget Initiale Mensuel',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 IconButton(
