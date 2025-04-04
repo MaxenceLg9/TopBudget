@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => _showSearchDialog(context),
           ),
           Switch(
-            value: context.read<StyleProvider>().themeData == ThemeData.light(),
+            value: context.read<StyleProvider>().themeData == ThemeData.dark(),
             onChanged: (_) {
               final themeProvider = context.read<StyleProvider>();
               themeProvider.setTheme(
