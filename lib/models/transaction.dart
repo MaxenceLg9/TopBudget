@@ -1,4 +1,3 @@
-// lib/models/transaction.dart
 class ExpenseTransaction {
   final int? id;
   final String title;
@@ -14,25 +13,39 @@ class ExpenseTransaction {
     required this.category,
   });
 
-  // Ajout de la méthode toMap
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'title': title,
       'amount': amount,
-      'date': date.toIso8601String(), // Convertit DateTime en String
+      'date': date.toIso8601String(),
       'category': category,
     };
   }
 
-  // Ajout de la méthode fromMap
   static ExpenseTransaction fromMap(Map<String, dynamic> map) {
     return ExpenseTransaction(
       id: map['id'],
       title: map['title'],
       amount: map['amount'],
-      date: DateTime.parse(map['date']), // Convertit String en DateTime
+      date: DateTime.parse(map['date']),
       category: map['category'],
+    );
+  }
+
+  ExpenseTransaction copyWith({
+    int? id,
+    String? title,
+    double? amount,
+    DateTime? date,
+    String? category,
+  }) {
+    return ExpenseTransaction(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      category: category ?? this.category,
     );
   }
 }

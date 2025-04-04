@@ -54,6 +54,16 @@ class DatabaseHelper {
     return List.generate(maps.length, (i) => ExpenseTransaction.fromMap(maps[i]));
   }
 
+  Future<int> update(ExpenseTransaction transaction) async {
+    Database db = await database;
+    return await db.update(
+      table,
+      transaction.toMap(),
+      where: 'id = ?',
+      whereArgs: [transaction.id],
+    );
+  }
+
   Future<int> delete(int id) async {
     Database db = await database;
     return await db.delete(

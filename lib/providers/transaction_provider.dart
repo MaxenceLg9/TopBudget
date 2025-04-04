@@ -75,7 +75,10 @@ class TransactionProvider with ChangeNotifier {
 
   Future<void> addTransaction(ExpenseTransaction transaction) async {
     final dbHelper = DatabaseHelper.instance;
-    await dbHelper.insert(transaction);
+    final newTransaction = transaction.id == null
+        ? transaction
+        : transaction.copyWith(id: null); // S'assurer que l'id est null pour l'auto-génération
+    await dbHelper.insert(newTransaction);
     await loadTransactions();
 
     if (_isEconomyMode && transaction.amount < 0) {
@@ -87,6 +90,12 @@ class TransactionProvider with ChangeNotifier {
         }
       }
     }
+    notifyListeners();
+  }
+  Future<void> updateTransaction(ExpenseTransaction transaction) async {
+    final dbHelper = DatabaseHelper.instance;
+    await dbHelper.update(transaction);
+    await loadTransactions();
     notifyListeners();
   }
 

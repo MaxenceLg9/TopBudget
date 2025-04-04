@@ -43,6 +43,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
   }
 
+  Future<void> _selectDate() async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2030),
+      locale: const Locale('fr', 'FR'),
+    );
+
+    if (pickedDate != null && pickedDate != _selectedDate) {
+      setState(() {
+        _selectedDate = pickedDate;
+      });
+    }
+  }
+
   void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -84,22 +100,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
-  Future<void> _selectDate() async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2030),
-      locale: const Locale('fr', 'FR'), // Pour avoir le calendrier en français
-    );
-
-    if (pickedDate != null && pickedDate != _selectedDate) {
-      setState(() {
-        _selectedDate = pickedDate;
-      });
-    }
-  }
-
   void _saveTransaction() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -114,7 +114,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     final provider = context.read<TransactionProvider>();
 
-    // Vérification du dépassement de budget si le mode économie est activé
     if (_transactionType == 'expense' && provider.isEconomyMode) {
       final futureExpenses = provider.monthlyExpenses.abs() + amount.abs();
       if (futureExpenses > provider.budget) {
@@ -142,7 +141,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
     }
 
-    await provider.addTransaction(transaction);
+    if (widget.transaction == null) {
+      await provider.addTransaction(transaction);
+    } else {
+      await provider.updateTransaction(transaction);
+    }
+
     provider.showBudgetAlert(context);
 
     if (!mounted) return;
@@ -185,7 +189,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Sélection du type de transaction
             Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
@@ -200,7 +203,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         value: 'expense',
                         groupValue: _transactionType,
                         onChanged: (value) => setState(() => _transactionType = value!),
-                        activeColor: colorScheme.primary,
                       ),
                     ),
                     Expanded(
@@ -209,14 +211,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         value: 'income',
                         groupValue: _transactionType,
                         onChanged: (value) => setState(() => _transactionType = value!),
-                        activeColor: colorScheme.primary,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-
             Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
@@ -228,24 +228,15 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   children: [
                     TextFormField(
                       controller: _titleController,
-                      decoration: InputDecoration(
-                        labelText: 'Titre',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        prefixIcon: const Icon(Icons.title),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Titre'),
                       validator: (value) => value == null || value.isEmpty ? 'Veuillez entrer un titre' : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _amountController,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: 'Montant',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        prefixIcon: const Icon(Icons.euro),
+                        prefixIcon: Icon(Icons.euro),
                       ),
                       keyboardType: TextInputType.number,
                       validator: (value) {
@@ -257,13 +248,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: _selectedCategory,
-                      decoration: InputDecoration(
-                        labelText: 'Catégorie',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        prefixIcon: const Icon(Icons.category),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Catégorie'),
                       items: _categories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
                       onChanged: (newValue) => setState(() => _selectedCategory = newValue!),
                     ),
@@ -271,14 +256,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ),
               ),
             ),
-
             Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               child: Column(
                 children: [
-                  // Sélecteur de date simplifié
                   ListTile(
                     leading: Icon(Icons.calendar_today, color: colorScheme.primary),
                     title: const Text('Date'),
@@ -300,10 +283,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // Bouton d'action principal
             ElevatedButton.icon(
               onPressed: _saveTransaction,
               icon: Icon(widget.transaction == null ? Icons.add : Icons.save),
@@ -318,8 +298,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 elevation: 3,
               ),
             ),
-
-            // Bouton supprimer (visible uniquement en mode édition)
             if (widget.transaction != null) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
