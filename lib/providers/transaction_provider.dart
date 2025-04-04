@@ -80,18 +80,9 @@ class TransactionProvider with ChangeNotifier {
         : transaction.copyWith(id: null); // S'assurer que l'id est null pour l'auto-génération
     await dbHelper.insert(newTransaction);
     await loadTransactions();
-
-    if (_isEconomyMode && transaction.amount < 0) {
-      final currentExpenses = monthlyExpenses.abs();
-      if (currentExpenses > _budget) {
-        final buildContext = transaction as dynamic;
-        if (buildContext != null && buildContext.context != null) {
-          showBudgetAlert(buildContext.context);
-        }
-      }
-    }
     notifyListeners();
   }
+
   Future<void> updateTransaction(ExpenseTransaction transaction) async {
     final dbHelper = DatabaseHelper.instance;
     await dbHelper.update(transaction);
