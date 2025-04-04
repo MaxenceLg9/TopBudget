@@ -14,22 +14,24 @@ class ExpenseTransaction {
     required this.category,
   });
 
+  // Ajout de la méthode toMap
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'title': title,
       'amount': amount,
-      'date': date.toIso8601String(),
+      'date': date.toIso8601String(), // Convertit DateTime en String
       'category': category,
     };
   }
 
+  // Ajout de la méthode fromMap
   static ExpenseTransaction fromMap(Map<String, dynamic> map) {
     return ExpenseTransaction(
       id: map['id'],
       title: map['title'],
       amount: map['amount'],
-      date: DateTime.parse(map['date']),
+      date: DateTime.parse(map['date']), // Convertit String en DateTime
       category: map['category'],
     );
   }
