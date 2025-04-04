@@ -1,6 +1,7 @@
 import 'package:budgetapp/providers/login_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,8 +12,6 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
@@ -95,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             validator: (value) {
                               if (value?.isEmpty ?? true) {
-                                return 'Please enter your password';
+                                return AppLocalizations.of(context)!.password_text_empty;
                               }
                               if (value!.length < 6) {
                                 return 'Password must be at least 6 characters';
@@ -118,6 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 padding: EdgeInsets.symmetric(vertical: 16),
                                 child: Text('Sign In',
                                     style: TextStyle(
+                                        color: Colors.white,
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold
                                     )
@@ -136,6 +136,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextButton(
                         onPressed: () {
                           // Navigate to register screen
+                          showDialog(context: context, builder: (context) {
+                            return AlertDialog(
+                              title: const Text('Register'),
+                              content: const Text('Register screen is not implemented yet.'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Image.asset("assets/troll.png", width: 200, height: 200),
+                                ),
+                              ],
+                            );
+                          });
                         },
                         child: const Text('Sign Up'),
                       ),
@@ -148,18 +162,5 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-  }
-
-  void _handleLogin() {
-    if (_formKey.currentState?.validate() ?? false) {
-      // Implement login logic
-    }
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
   }
 }

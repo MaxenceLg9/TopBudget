@@ -2,6 +2,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/transaction.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class DatabaseHelper {
   static const _databaseName = "budget.db";
@@ -21,11 +22,11 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    // sqfliteFfiInit();
-    // databaseFactory = databaseFactoryFfi;
-    // String path = join(await getDatabasesPath(), _databaseName);
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    String path = join(await getDatabasesPath(), _databaseName);
     return await openDatabase(
-      _databaseName,
+      path,
       version: _databaseVersion,
       onCreate: _onCreate,
     );

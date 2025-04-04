@@ -1,0 +1,10 @@
+{
+"@@locale": "fr",
+"hello": "Bonjour!",
+"welcome": "Bienvenue dans l'application",
+"logout" : "Déconnexion",
+"password_text_empty" : "Veuillez saisir votre mot de passe",
+"password_text_too_short" : "Le mot de passe doit faire minimum 6 caractères",
+"langage" : "Langue : FR",
+"setLangage" : "Changer la langue"
+}

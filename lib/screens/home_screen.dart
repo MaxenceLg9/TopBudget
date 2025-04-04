@@ -1,3 +1,6 @@
+import 'dart:ffi';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transaction.dart';
@@ -27,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final appLocale = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Budget App'),
@@ -46,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      drawer: _buildDrawer(context),
+      drawer: _buildDrawer(context,appLocale: appLocale),
       body: Column(
         children: [
           _buildBudgetCard(context),
@@ -210,12 +214,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDrawer(BuildContext context) {
+  Widget _buildDrawer(BuildContext context, {required AppLocalizations appLocale}) {
     final provider = Provider.of<TransactionProvider>(context);
     final numberFormat = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
     return Drawer(
-      child: ListView(
+      child: Column(
         children: [
           DrawerHeader(
             decoration: BoxDecoration(
@@ -270,10 +274,15 @@ class _HomeScreenState extends State<HomeScreen> {
             onChanged: (value) => provider.toggleEconomyMode(),
             secondary: const Icon(Icons.savings),
           ),
-          const Spacer(),
+          ListTile(
+            title: Text(appLocale.langage),
+            subtitle: Text(appLocale.setLangage),
+            onTap: () => context.read<StyleProvider>().changeLocale(),
+          ),
+          Expanded(child: Container()),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('Déconnexion'),
+            title: Text(appLocale.logout),
             onTap: () {
               Navigator.pushReplacementNamed(context, '/login');
             },

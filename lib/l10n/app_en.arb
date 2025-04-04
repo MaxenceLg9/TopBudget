@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "hello": "Hello!",
+  "welcome": "Welcome to the app",
+  "logout" : "Log Out",
+  "password_text_empty" : "Please enter your password",
+  "password_text_too_short" : "Password must be at least 6 characters long",
+  "langage" : "Langage : EN",
+  "setLangage" : "Change the Langage"
+}

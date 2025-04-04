@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'providers/transaction_provider.dart';
 import 'screens/home_screen.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 void main() async {
@@ -37,12 +38,13 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'Budget Manager',
           theme: styleProvider.themeData,
-          locale: const Locale('fr'),
+          locale: styleProvider.locale,
           supportedLocales: const [
             Locale('en'),
             Locale('fr'),
           ],
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
