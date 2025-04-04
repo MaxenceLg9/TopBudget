@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transaction.dart';
+import '../providers/style_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../screens/add_transaction_screen.dart';
 import '../screens/stats_screen.dart';
@@ -33,6 +34,15 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () => _showSearchDialog(context),
+          ),
+          Switch(
+            value: context.read<StyleProvider>().themeData == ThemeData.light(),
+            onChanged: (_) {
+              final themeProvider = context.read<StyleProvider>();
+              themeProvider.setTheme(
+                themeProvider.themeData == ThemeData.light() ? ThemeData.dark() : ThemeData.light(),
+              );
+            },
           ),
         ],
       ),
@@ -259,6 +269,14 @@ class _HomeScreenState extends State<HomeScreen> {
             value: provider.isEconomyMode,
             onChanged: (value) => provider.toggleEconomyMode(),
             secondary: const Icon(Icons.savings),
+          ),
+          const Spacer(),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Déconnexion'),
+            onTap: () {
+              Navigator.pushReplacementNamed(context, '/login');
+            },
           ),
         ],
       ),
