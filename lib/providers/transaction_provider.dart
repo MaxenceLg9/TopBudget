@@ -22,7 +22,7 @@ class TransactionProvider with ChangeNotifier {
   void showBudgetAlert(BuildContext context) {
     if (!_isEconomyMode) return;
 
-    final remaining = budget - monthlyExpenses.abs();
+    final remaining = monthlyBalance;
     if (remaining < 0) {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
