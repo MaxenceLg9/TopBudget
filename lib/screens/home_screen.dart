@@ -1,9 +1,10 @@
+// lib/screens/home_screen.dart
+import 'package:budgetapp/providers/style_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transaction.dart';
 import '../providers/transaction_provider.dart';
 import '../screens/add_transaction_screen.dart';
-import '../screens/stats_screen.dart';
 import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -17,118 +18,60 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadTransactions();
-  }
-
-  Future<void> _loadTransactions() async {
-    await Provider.of<TransactionProvider>(context, listen: false).loadTransactions();
+    Future.microtask(() =>
+        Provider.of<TransactionProvider>(context, listen: false).loadTransactions());
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<TransactionProvider>(context);
+    final monthlyTotal = provider.getMonthlyTotal();
+    final remainingBudget = provider.budget - monthlyTotal;
+    final numberFormat = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budget App'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Budget App'),
+            Text(
+              'Reste: ${numberFormat.format(remainingBudget)}',
+              style: TextStyle(
+                fontSize: 14,
+                color: remainingBudget < 0 ? Colors.red : null,
+              ),
+            ),
+          ],
+        ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () => _showBudgetDialog(context),
+          ),
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () => _showSearchDialog(context),
           ),
-        ],
-      ),
-      drawer: _buildDrawer(context),
-      body: Column(
-        children: [
-          _buildBudgetCard(context),
-          Expanded(
-            child: _buildTransactionsList(context),
+          Switch(
+            value: context.read<StyleProvider>().themeData == ThemeData.light(),
+            onChanged: (_) {
+              final themeProvider = context.read<StyleProvider>();
+              themeProvider.setTheme(
+                themeProvider.themeData == ThemeData.light() ? ThemeData.dark() : ThemeData.light(),
+              );
+            },
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _addTransaction(context),
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
-
-  Widget _buildBudgetCard(BuildContext context) {
-    final provider = Provider.of<TransactionProvider>(context);
-    final numberFormat = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
-    final percentage = provider.budgetPercentage;
-    final monthlyExpenses = provider.monthlyExpenses.abs();
-    final remainingBudget = provider.budget - monthlyExpenses;
-
-    return Card(
-      margin: const EdgeInsets.all(16),
-      elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Budget mensuel',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.edit),
-                  onPressed: () => _showBudgetDialog(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Text(
-              numberFormat.format(provider.budget),
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 20),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                value: percentage,
-                minHeight: 10,
-                backgroundColor: Colors.grey[300],
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  percentage >= 1.0 ? Colors.red : Colors.green,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Dépensé: ${numberFormat.format(monthlyExpenses)}',
-                  style: const TextStyle(color: Colors.grey),
-                ),
-                Text(
-                  'Reste: ${numberFormat.format(remainingBudget)}',
-                  style: TextStyle(
-                    color: remainingBudget < 0 ? Colors.red : Colors.green,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTransactionsList(BuildContext context) {
-    return Consumer<TransactionProvider>(
-      builder: (context, provider, child) {
-        if (provider.transactions.isEmpty) {
-          return const Center(
-            child: Text('Aucune transaction'),
-          );
-        }
+      drawer: _buildDrawer(context),
+      body: Consumer<TransactionProvider>(
+        builder: (context, provider, child) {
+          if (provider.transactions.isEmpty) {
+            return const Center(
+              child: Text('Aucune transaction'),
+            );
+          }
 
         return ListView.builder(
           itemCount: provider.transactions.length,
@@ -189,67 +132,47 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => _editTransaction(context, transaction),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _addTransaction(context),
+        child: const Icon(Icons.add),
+      ),
     );
   }
-  Widget _buildDrawer(BuildContext context) {
-    final provider = Provider.of<TransactionProvider>(context);
-    final numberFormat = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
 
+  Widget _buildDrawer(BuildContext context) {
+    final provider = context.read<TransactionProvider>();
     return Drawer(
       child: ListView(
         children: [
           DrawerHeader(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Theme.of(context).primaryColor, Theme.of(context).primaryColor.withOpacity(0.7)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
+            decoration: const BoxDecoration(color: Colors.green),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Text(
                   'Budget App',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Budget: ${numberFormat.format(provider.budget)}',
-                  style: const TextStyle(color: Colors.white),
+                  'Budget mensuel: ${NumberFormat.currency(locale: 'fr_FR', symbol: '€').format(provider.budget)}',
+                  style: const TextStyle(),
                 ),
               ],
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.account_balance_wallet),
-            title: const Text('Transactions'),
-            selected: true,
+            leading: const Icon(Icons.money),
+            title: const Text('Dépenses'),
             onTap: () => Navigator.pop(context),
           ),
           ListTile(
-            leading: const Icon(Icons.insights),
+            leading: const Icon(Icons.pie_chart),
             title: const Text('Statistiques'),
             onTap: () {
+              // TODO: Implémenter les statistiques
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const StatsScreen()),
-              );
             },
-          ),
-          const Divider(),
-          SwitchListTile(
-            title: const Text('Mode économie'),
-            subtitle: const Text('Alertes de dépassement'),
-            value: provider.isEconomyMode,
-            onChanged: (value) => provider.toggleEconomyMode(),
-            secondary: const Icon(Icons.savings),
           ),
         ],
       ),
@@ -271,7 +194,6 @@ class _HomeScreenState extends State<HomeScreen> {
           decoration: const InputDecoration(
             labelText: 'Budget mensuel',
             suffixText: '€',
-            border: OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -279,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.pop(context),
             child: const Text('Annuler'),
           ),
-          FilledButton(
+          TextButton(
             onPressed: () {
               final newBudget = double.tryParse(controller.text);
               if (newBudget != null) {
@@ -304,8 +226,6 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: controller,
           decoration: const InputDecoration(
             labelText: 'Rechercher une transaction',
-            prefixIcon: Icon(Icons.search),
-            border: OutlineInputBorder(),
           ),
           onChanged: (value) =>
               context.read<TransactionProvider>().setSearchQuery(value),

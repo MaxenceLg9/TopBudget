@@ -36,7 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Welcome Back',
                         style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -56,23 +55,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
-                            style: const TextStyle(color: Colors.white),
                             decoration: const InputDecoration(
                               labelText: 'Email',
-                              labelStyle: TextStyle(color: Colors.grey),
-                              prefixIcon: Icon(Icons.email_outlined, color: Colors.grey),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.grey),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.blue),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.red),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.red),
-                              ),
+                              prefixIcon: Icon(Icons.email_outlined),
                             ),
                             validator: (value) {
                               if (value?.isEmpty ?? true) {
@@ -91,29 +76,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                             controller: _passwordController,
                             obscureText: _obscurePassword,
-                            style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              labelStyle: const TextStyle(color: Colors.grey),
-                              prefixIcon: const Icon(Icons.lock_outlined, color: Colors.grey),
-                              enabledBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.grey),
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.blue),
-                              ),
-                              errorBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.red),
-                              ),
-                              focusedErrorBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.red),
-                              ),
+                              prefixIcon: const Icon(Icons.lock_outlined),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: Colors.grey,
                                 ),
                                 onPressed: () {
                                   setState(() {
@@ -137,22 +107,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: MediaQuery.of(context).size.width * 0.3,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0057AA),
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                                backgroundColor: Color(0xFF0057AA),
                               ),
-                              onPressed: () => context.read<LoginProvider>().login(
-                                _emailController.text,
-                                _passwordController.text,
-                              ),
-                              child: const Text(
-                                'Sign In',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
+                              onPressed: () async => {
+                                if(await context.read<LoginProvider>().login())
+                                Navigator.pushReplacementNamed(context, '/home')
+                              },
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                child: Text('Sign In',
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold
+                                    )
                                 ),
                               ),
                             ),
@@ -164,18 +131,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        "Don't have an account?",
-                        style: TextStyle(color: Colors.grey),
-                      ),
+                      const Text("Don't have an account?"),
                       TextButton(
                         onPressed: () {
                           // Navigate to register screen
                         },
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(color: Colors.blue),
-                        ),
+                        child: const Text('Sign Up'),
                       ),
                     ],
                   ),
@@ -186,6 +147,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  void _handleLogin() {
+    if (_formKey.currentState?.validate() ?? false) {
+      // Implement login logic
+    }
   }
 
   @override
