@@ -53,7 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         children: [
                           TextFormField(
-                            controller: _emailController,
+                            onChanged: (value) {
+                              context.read<LoginProvider>().email = value;
+                            },
                             keyboardType: TextInputType.emailAddress,
                             decoration: const InputDecoration(
                               labelText: 'Email',
@@ -72,9 +74,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 16),
                           TextFormField(
                             onChanged: (value) {
-                              context.read<LoginProvider>();
+                              context.read<LoginProvider>().password = value;
                             },
-                            controller: _passwordController,
                             obscureText: _obscurePassword,
                             decoration: InputDecoration(
                               labelText: 'Password',
@@ -111,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               onPressed: () async => {
                                 if(await context.read<LoginProvider>().login())
-                                Navigator.pushReplacementNamed(context, '/home')
+                                  Navigator.pushReplacementNamed(context, '/home')
                               },
                               child: const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 16),
